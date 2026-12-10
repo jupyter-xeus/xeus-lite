@@ -13,6 +13,7 @@
 #include <memory>
 #include <string>
 
+#include "xeus/xdebugger.hpp"
 #include "xeus/xkernel.hpp"
 #include "xeus/xeus_context.hpp"
 #include "xeus/xinterpreter.hpp"
@@ -49,7 +50,15 @@ namespace xeus
         return new interpreter_type();
     }
 
-    template<class interpreter_type, builder_type<interpreter_type> builder>
+    using debugger_builder_type = std::unique_ptr<xdebugger> (*)(xcontext&,
+                                                                 const xkernel_configuration&,
+                                                                 const std::string&,
+                                                                 const std::string&,
+                                                                 const nl::json&);
+
+    template<class interpreter_type,
+             builder_type<interpreter_type> builder,
+             debugger_builder_type debugger_builder = &make_null_debugger>
     std::unique_ptr<xkernel> make_xkernel(ems::val js_argv)
     {
         xeus::xconfiguration config;
@@ -60,7 +69,7 @@ namespace xeus
         std::unique_ptr<interpreter_type> interpreter;
         interpreter.reset((*builder)(js_argv));
 
-        auto context = std::make_unique<xeus::xcontext_impl<empty_context_tag>>();
+        auto context = std::make_unique<xeus::xcontext_impl<xemscripten_context>>();
 
         xeus::xkernel * kernel = new xeus::xkernel(config,
                              xeus::get_user_name(),
@@ -68,23 +77,28 @@ namespace xeus
                              std::move(interpreter),
                              xeus::make_xserver_emscripten,
                              std::move(hist),
-                             nullptr
+                             nullptr,
+                             debugger_builder
                              );
         return std::unique_ptr<xkernel>{kernel};
     }
 
-    template<class interpreter_type, builder_type<interpreter_type> builder>
+    template<class interpreter_type,
+             builder_type<interpreter_type> builder,
+             debugger_builder_type debugger_builder = &make_null_debugger>
     std::unique_ptr<xkernel> make_xkernel_noarg()
     {
-        return make_xkernel<interpreter_type, builder>(ems::val::array());
+        return make_xkernel<interpreter_type, builder, debugger_builder>(ems::val::array());
     }
 
-    template<class interpreter_type, builder_type<interpreter_type> builder = &default_builder<interpreter_type>>
+    template<class interpreter_type,
+             builder_type<interpreter_type> builder = &default_builder<interpreter_type>,
+             debugger_builder_type debugger_builder = &make_null_debugger>
     void export_kernel(const std::string kernel_name)
     {
         ems::class_<xkernel>(kernel_name.c_str())
-            .template constructor<>(&make_xkernel<interpreter_type, builder>)
-            .template constructor<>(&make_xkernel_noarg<interpreter_type, builder>)
+            .template constructor<>(&make_xkernel<interpreter_type, builder, debugger_builder>)
+            .template constructor<>(&make_xkernel_noarg<interpreter_type, builder, debugger_builder>)
             .function("get_server", &get_server, ems::allow_raw_pointers())
             .function("start", &xkernel::start)
         ;

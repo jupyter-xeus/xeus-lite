@@ -147,9 +147,21 @@ namespace xeus
     {
     }
 
-    std::unique_ptr<xserver> make_xserver_emscripten(xcontext& /*context*/, const xconfiguration& config, nl::json::error_handler_t /*eh*/)
+    xserver_emscripten* get_emscripten_server(xcontext& context)
     {
-        return std::make_unique<xserver_emscripten>(config);
+        // get_wrapped_context does not check the type of the context.
+        auto* impl = dynamic_cast<xcontext_impl<xemscripten_context>*>(&context);
+        return impl != nullptr ? impl->m_context.p_server : nullptr;
+    }
+
+    std::unique_ptr<xserver> make_xserver_emscripten(xcontext& context, const xconfiguration& config, nl::json::error_handler_t /*eh*/)
+    {
+        auto server = std::make_unique<xserver_emscripten>(config);
+        if (auto* impl = dynamic_cast<xcontext_impl<xemscripten_context>*>(&context))
+        {
+            impl->m_context.p_server = server.get();
+        }
+        return server;
     }
 }
 
