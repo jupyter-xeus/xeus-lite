@@ -70,12 +70,16 @@ endif ()
 # ============
 
 set(XEUS_LITE_HEADERS
+    ${XEUS_LITE_INCLUDE_DIR}/xeus-lite/xdap_event_manager_emscripten.hpp
+    ${XEUS_LITE_INCLUDE_DIR}/xeus-lite/xdebugger_emscripten.hpp
     ${XEUS_LITE_INCLUDE_DIR}/xeus-lite/xembind.hpp
     ${XEUS_LITE_INCLUDE_DIR}/xeus-lite/xeus-lite.hpp
     ${XEUS_LITE_INCLUDE_DIR}/xeus-lite/xserver_emscripten.hpp
 )
 
 set(XEUS_LITE_SOURCES
+    ${XEUS_LITE_SOURCE_DIR}/xdap_event_manager_emscripten.cpp
+    ${XEUS_LITE_SOURCE_DIR}/xdebugger_emscripten.cpp
     ${XEUS_LITE_SOURCE_DIR}/xembind.cpp
     ${XEUS_LITE_SOURCE_DIR}/xserver_emscripten.cpp
 )
