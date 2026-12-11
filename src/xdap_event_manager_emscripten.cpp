@@ -24,7 +24,6 @@ namespace xeus
     void xdap_event_manager_emscripten::post_event_impl(nl::json event, nl::json parent_header)
     {
         xdap_event_manager::handle_event(event, parent_header);
-        publish_event(std::move(event), std::move(parent_header));
     }
 
     void xdap_event_manager_emscripten::publish_event(nl::json event, nl::json parent_header)
